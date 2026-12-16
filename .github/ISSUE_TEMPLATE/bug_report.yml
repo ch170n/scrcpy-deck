@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in ScrcpyDeck
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time to report an issue.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: ScrcpyDeck Version
+      description: Found in Help -> About ScrcpyDeck
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os_and_device
+    attributes:
+      label: Windows & Android Version
+      description: Example - Windows 11 24H2 / Android 14
+      placeholder: "Windows 11 / Android 14"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection_mode
+    attributes:
+      label: Operation / Connection Mode
+      options:
+        - Display Mirroring (USB)
+        - Display Mirroring (Wireless)
+        - Virtual Display
+        - Android Camera
+        - No Video (Keyboard/Mouse Controller)
+        - USB OTG
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Log Output
+      description: Paste any relevant lines from the ScrcpyDeck Log panel (remove personal IPs if needed).
+      render: text

@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ScrcpyDeck</AssemblyName>
+    <RootNamespace>ScrcpyDeck</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>ScrcpyDeck</Product>
+    <Description>Modern Windows GUI Wrapper &amp; Wireless Keyboard/Mouse Controller for scrcpy</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <StartupHookSupport>false</StartupHookSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true' and '$(SelfContained)' == 'true'">
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <EnableCppCLIHostActivation>true</EnableCppCLIHostActivation>
+    <_SuppressWpfTrimError>true</_SuppressWpfTrimError>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ScrcpyDeck.Tests" />
+    <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="Assets\scrcpy-runtime.pak" LogicalName="ScrcpyDeck.Assets.scrcpy-runtime.pak" />
+    <EmbeddedResource Include="..\THIRD_PARTY_NOTICES.md" LogicalName="ScrcpyDeck.Licenses.THIRD_PARTY_NOTICES.md" Link="Licenses\THIRD_PARTY_NOTICES.md" />
+    <EmbeddedResource Include="..\LICENSES\Apache-2.0.txt" LogicalName="ScrcpyDeck.Licenses.Apache-2.0.txt" Link="Licenses\Apache-2.0.txt" />
+    <EmbeddedResource Include="..\LICENSES\LGPL-2.1.txt" LogicalName="ScrcpyDeck.Licenses.LGPL-2.1.txt" Link="Licenses\LGPL-2.1.txt" />
+    <EmbeddedResource Include="..\LICENSES\zlib.txt" LogicalName="ScrcpyDeck.Licenses.zlib.txt" Link="Licenses\zlib.txt" />
+    <EmbeddedResource Include="..\LICENSES\BSD-2-Clause.txt" LogicalName="ScrcpyDeck.Licenses.BSD-2-Clause.txt" Link="Licenses\BSD-2-Clause.txt" />
+  </ItemGroup>
+
+</Project>

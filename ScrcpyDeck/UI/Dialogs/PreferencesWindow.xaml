@@ -1,0 +1,890 @@
+<Window x:Class="ScrcpyDeck.UI.Dialogs.PreferencesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Str_Pref_WindowTitle}"
+        Width="680"
+        Height="590"
+        MinWidth="630"
+        MinHeight="520"
+        ResizeMode="CanResize"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource Win11SansFont}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        Background="{DynamicResource DialogBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="pack://application:,,,/Assets/app.ico">
+
+    <Grid Margin="16,14,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="14" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="MainTabs"
+                    Grid.Row="0"
+                    Style="{StaticResource DeskTabControlStyle}">
+
+            <!-- TAB 1: General -->
+            <TabItem Header="{DynamicResource Str_Pref_TabGeneral}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="LanguageFieldLabel" Grid.Column="0" Text="{DynamicResource Str_Pref_LanguageLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="LanguageCombo"
+                                      Grid.Column="1"
+                                      Style="{StaticResource DeskComboBoxStyle}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=LanguageFieldLabel}"
+                                      SelectionChanged="OnLanguagePreviewChanged">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_LanguageEnglish}" Tag="English" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_LanguageIndonesian}" Tag="Indonesian" />
+                            </ComboBox>
+                        </Grid>
+
+                        <TextBlock x:Name="LanguageHintText"
+                                   Text="{DynamicResource Str_Pref_LanguageHint}"
+                                   FontSize="12"
+                                   FontWeight="Normal"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="150,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ThemeFieldLabel" Grid.Column="0" Text="{DynamicResource Str_Pref_ThemeLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ThemeCombo"
+                                      Grid.Column="1"
+                                      Style="{StaticResource DeskComboBoxStyle}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ThemeFieldLabel}"
+                                      SelectionChanged="OnThemePreviewChanged">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_ThemeDark}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_ThemeLight}" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="HotkeyFieldLabel" Grid.Column="0" Text="{DynamicResource Str_Pref_HotkeyLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="HotkeyRecorderBox"
+                                     Grid.Column="1"
+                                     IsReadOnly="True"
+                                     FontFamily="{StaticResource Win11MonoFont}"
+                                     Style="{StaticResource DeskTextBoxStyle}"
+                                     AutomationProperties.LabeledBy="{Binding ElementName=HotkeyFieldLabel}"
+                                     PreviewKeyDown="OnHotkeyBoxPreviewKeyDown"
+                                     LostFocus="OnHotkeyBoxLostFocus" />
+                            <Button x:Name="RecordHotkeyButton" Grid.Column="3" Content="{DynamicResource Str_Pref_RecordBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnRecordHotkeyClicked" />
+                            <Button Grid.Column="5" Content="{DynamicResource Str_Common_Default}" Style="{StaticResource DeskButtonStyle}" Click="OnDefaultHotkeyClicked" />
+                        </Grid>
+
+                        <TextBlock x:Name="HotkeyHintText"
+                                   Text="{DynamicResource Str_Pref_HotkeyHint}"
+                                   FontSize="12"
+                                   FontWeight="Normal"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="150,0,0,12" />
+
+                        <Button Content="{DynamicResource Str_Pref_OpenShortcutCustomizerBtn}"
+                                Style="{StaticResource DeskButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Margin="150,0,0,16"
+                                Click="OnOpenShortcutCustomizerClicked" />
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_VerbosityLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="VerbosityCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_VerbosityDefault}" Tag="info" />
+                                <ComboBoxItem Content="verbose" Tag="verbose" />
+                                <ComboBoxItem Content="debug" Tag="debug" />
+                                <ComboBoxItem Content="warn" Tag="warn" />
+                                <ComboBoxItem Content="error" Tag="error" />
+                            </ComboBox>
+                        </Grid>
+
+                        <CheckBox x:Name="StartInFullscreenCheck"
+                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                  Content="{DynamicResource Str_Pref_StartFullscreen}"
+                                  Margin="0,0,0,10" />
+
+                        <CheckBox x:Name="HideWindowOnReleaseCheck"
+                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                  Content="{DynamicResource Str_Pref_HideShield}"
+                                  Margin="0,0,0,10" />
+
+                        <CheckBox x:Name="StayAwakeCheck"
+                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                  Content="{DynamicResource Str_Pref_StayAwake}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: Video & Display -->
+            <TabItem Header="{DynamicResource Str_Pref_TabVideo}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_OpModeLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="OperationModeCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeDisplay}" Tag="Display" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeVirtualDisplay}" Tag="VirtualDisplay" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeCamera}" Tag="Camera" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_OpModeNoVideo}" Tag="NoVideo" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_OpModeOtg}" Tag="Otg" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Display ID (--display-id)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="DisplayIdBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_DisplayIdTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Pref_ScanBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnScanDisplaysClicked" />
+                            <TextBlock Grid.Column="5" Text="Max Size" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MaxSizeCombo" Grid.Column="7" IsEditable="True" Style="{StaticResource DeskComboBoxStyle}" ToolTip="{DynamicResource Str_Pref_MaxSizeTip}">
+                                <ComboBoxItem Content="0" />
+                                <ComboBoxItem Content="720" />
+                                <ComboBoxItem Content="1024" />
+                                <ComboBoxItem Content="1280" />
+                                <ComboBoxItem Content="1600" />
+                                <ComboBoxItem Content="1920" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Video Bitrate" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="VideoBitRateCombo" Grid.Column="1" IsEditable="True" Style="{StaticResource DeskComboBoxStyle}" ToolTip="{DynamicResource Str_Pref_VideoBitrateTip}">
+                                <ComboBoxItem Content="" />
+                                <ComboBoxItem Content="2M" />
+                                <ComboBoxItem Content="4M" />
+                                <ComboBoxItem Content="8M" />
+                                <ComboBoxItem Content="16M" />
+                                <ComboBoxItem Content="24M" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="Max FPS" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MaxFpsCombo" Grid.Column="5" IsEditable="True" Style="{StaticResource DeskComboBoxStyle}" ToolTip="{DynamicResource Str_Pref_MaxFpsTip}">
+                                <ComboBoxItem Content="" />
+                                <ComboBoxItem Content="30" />
+                                <ComboBoxItem Content="60" />
+                                <ComboBoxItem Content="90" />
+                                <ComboBoxItem Content="120" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="115" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Codec &amp; Encoder" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="VideoCodecCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="h264" Tag="h264" />
+                                <ComboBoxItem Content="h265" Tag="h265" />
+                                <ComboBoxItem Content="av1" Tag="av1" />
+                                <ComboBoxItem Content="vp8" Tag="vp8" />
+                                <ComboBoxItem Content="vp9" Tag="vp9" />
+                            </ComboBox>
+                            <TextBox x:Name="VideoEncoderBox" Grid.Column="3" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_VideoEncoderTip}" />
+                            <Button Grid.Column="5" Content="{DynamicResource Str_Pref_ScanBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnScanEncodersClicked" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Crop (w:h:x:y)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CropBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CropTip}" />
+                            <TextBlock Grid.Column="3" Text="Angle (°)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CustomAngleBox" Grid.Column="5" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_AngleTip}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Capture Orientation" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CaptureOrientationCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="Default (0)" Tag="" />
+                                <ComboBoxItem Content="90°" Tag="90" />
+                                <ComboBoxItem Content="180°" Tag="180" />
+                                <ComboBoxItem Content="270°" Tag="270" />
+                                <ComboBoxItem Content="Flip Horizontal (flip0)" Tag="flip0" />
+                                <ComboBoxItem Content="Flip + 90° (flip90)" Tag="flip90" />
+                                <ComboBoxItem Content="Flip + 180° (flip180)" Tag="flip180" />
+                                <ComboBoxItem Content="Flip + 270° (flip270)" Tag="flip270" />
+                            </ComboBox>
+                            <CheckBox x:Name="CaptureOrientationLockCheck" Grid.Column="3" Content="{DynamicResource Str_Pref_OrientationLock}" Style="{StaticResource DeskCheckBoxStyle}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="76" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Display Orientation" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="DisplayOrientationCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="Default (0)" Tag="" />
+                                <ComboBoxItem Content="90°" Tag="90" />
+                                <ComboBoxItem Content="180°" Tag="180" />
+                                <ComboBoxItem Content="270°" Tag="270" />
+                                <ComboBoxItem Content="flip0" Tag="flip0" />
+                                <ComboBoxItem Content="flip90" Tag="flip90" />
+                                <ComboBoxItem Content="flip180" Tag="flip180" />
+                                <ComboBoxItem Content="flip270" Tag="flip270" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="Render Fit" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="RenderFitCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="auto" Tag="auto" />
+                                <ComboBoxItem Content="letterbox" Tag="letterbox" />
+                                <ComboBoxItem Content="stretched" Tag="stretched" />
+                                <ComboBoxItem Content="unscaled" Tag="unscaled" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="HW Decoder (--hwdec)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="HwDecCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="auto" Tag="auto" />
+                                <ComboBoxItem Content="d3d11va (Windows)" Tag="d3d11va" />
+                                <ComboBoxItem Content="disabled (Software)" Tag="disabled" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="Render Driver" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="RenderDriverCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="auto" Tag="auto" />
+                                <ComboBoxItem Content="direct3d" Tag="direct3d" />
+                                <ComboBoxItem Content="opengl" Tag="opengl" />
+                                <ComboBoxItem Content="opengles2" Tag="opengles2" />
+                                <ComboBoxItem Content="software" Tag="software" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_VideoBufferLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="VideoBufferBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_VideoBufferTip}" />
+                            <TextBlock Grid.Column="3" Text="Min Size Alignment" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MinSizeAlignCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="Default (1)" Tag="0" />
+                                <ComboBoxItem Content="2" Tag="2" />
+                                <ComboBoxItem Content="4" Tag="4" />
+                                <ComboBoxItem Content="8" Tag="8" />
+                                <ComboBoxItem Content="16" Tag="16" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Video Codec Options" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="VideoCodecOptionsBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CodecOptsTip}" />
+                        </Grid>
+
+                        <WrapPanel>
+                            <CheckBox x:Name="PrintFpsCheck" Content="{DynamicResource Str_Pref_PrintFps}" Margin="0,0,16,8" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoVideoPlaybackCheck" Content="{DynamicResource Str_Pref_NoVideoPlayback}" Margin="0,0,16,8" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoMipmapsCheck" Content="{DynamicResource Str_Pref_NoMipmaps}" Margin="0,0,16,8" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoDownsizeCheck" Content="{DynamicResource Str_Pref_NoDownsize}" Margin="0,0,16,8" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="IgnoreEncoderConstraintsCheck" Content="{DynamicResource Str_Pref_IgnoreEncoder}" Margin="0,0,0,4" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 3: Virtual Display & Camera -->
+            <TabItem Header="{DynamicResource Str_Pref_TabVirtualCamera}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <TextBlock Text="{DynamicResource Str_Pref_VdSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_VdResLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="VdSpecBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_VdResTip}" />
+                            <CheckBox x:Name="FlexDisplayCheck" Grid.Column="3" Content="Flex Display (-x)" Style="{StaticResource DeskCheckBoxStyle}" VerticalAlignment="Center" ToolTip="{DynamicResource Str_Pref_FlexCheckTip}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Start App (--start-app)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="StartAppBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_StartAppTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Pref_ScanAppsBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnScanAppsClicked" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="150,0,0,10">
+                            <CheckBox x:Name="StartAppForceStopCheck" Content="{DynamicResource Str_Pref_ForceStop}" Margin="0,0,16,0" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="StartAppFuzzyCheck" Content="{DynamicResource Str_Pref_FuzzyApp}" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="82" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="140" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="VD Name (--vd-name)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="VdNameBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_VdNameTip}" />
+                            <TextBlock Grid.Column="3" Text="IME Policy" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="DisplayImePolicyCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="Default" Tag="" />
+                                <ComboBoxItem Content="local" Tag="local" />
+                                <ComboBoxItem Content="fallback" Tag="fallback" />
+                                <ComboBoxItem Content="hide" Tag="hide" />
+                            </ComboBox>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <CheckBox x:Name="NoVdDecorationsCheck" Content="{DynamicResource Str_Pref_NoVdDecorations}" Margin="0,0,16,0" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoVdDestroyContentCheck" Content="{DynamicResource Str_Pref_NoVdDestroy}" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="{DynamicResource Str_Pref_CamSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Camera ID" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraIdBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CamIdTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Pref_ScanBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnScanCamerasClicked" />
+                            <TextBlock Grid.Column="5" Text="{DynamicResource Str_Pref_CamFacingLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CameraFacingCombo" Grid.Column="7" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_CamFacingBack}" Tag="back" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_CamFacingFront}" Tag="front" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_CamFacingExt}" Tag="external" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_CamFacingAny}" Tag="any" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="105" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Camera Size (WxH)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraSizeBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CamSizeTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Pref_SizesBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnScanCameraSizesClicked" />
+                            <TextBlock Grid.Column="5" Text="Aspect Ratio" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraArBox" Grid.Column="7" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CamArTip}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Camera FPS" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraFpsBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CamFpsTip}" />
+                            <TextBlock Grid.Column="3" Text="Initial Zoom" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraZoomBox" Grid.Column="5" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_CamZoomTip}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="CameraTorchCheck" Content="{DynamicResource Str_Pref_CamTorch}" Margin="0,0,16,0" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="CameraHighSpeedCheck" Content="High-Speed Capture (--camera-high-speed)" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: Audio & Recording -->
+            <TabItem Header="{DynamicResource Str_Pref_TabAudioRecord}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <TextBlock Text="Audio Forwarding" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <CheckBox x:Name="NoAudioCheck" Content="{DynamicResource Str_Pref_NoAudio}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="AudioDupCheck" Content="{DynamicResource Str_Pref_AudioDup}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="RequireAudioCheck" Content="{DynamicResource Str_Pref_RequireAudio}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoAudioPlaybackCheck" Content="{DynamicResource Str_Pref_NoAudioPlayback}" Margin="0,0,0,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </WrapPanel>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="82" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="120" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Audio Source" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="AudioSourceCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudAuto}" Tag="auto" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudOutput}" Tag="output" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudPlayback}" Tag="playback" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudMic}" Tag="mic" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudMicUnproc}" Tag="mic-unprocessed" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudMicCamcorder}" Tag="mic-camcorder" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudMicVoiceRec}" Tag="mic-voice-recognition" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudMicVoiceComm}" Tag="mic-voice-communication" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudVoiceCall}" Tag="voice-call" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudUplink}" Tag="voice-call-uplink" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudDownlink}" Tag="voice-call-downlink" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_AudPerformance}" Tag="voice-performance" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="Audio Codec" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="AudioCodecCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="opus" Tag="opus" />
+                                <ComboBoxItem Content="aac" Tag="aac" />
+                                <ComboBoxItem Content="flac" Tag="flac" />
+                                <ComboBoxItem Content="raw" Tag="raw" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="75" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="75" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_AudioBitrateLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="AudioBitRateBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_AudioBitrateTip}" />
+                            <TextBlock Grid.Column="3" Text="Buffer (ms)" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="AudioBufferBox" Grid.Column="5" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_AudioBufTip}" />
+                            <TextBlock Grid.Column="7" Text="Out Buf (ms)" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="AudioOutBufferBox" Grid.Column="9" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_AudioOutBufTip}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Encoder &amp; Options" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="AudioEncoderBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="Optional --audio-encoder" />
+                            <TextBox x:Name="AudioCodecOptionsBox" Grid.Column="3" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="Optional --audio-codec-options" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="{DynamicResource Str_Pref_RecSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="EnableRecordingCheck"
+                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                  Content="{DynamicResource Str_Pref_EnableRec}"
+                                  Margin="0,0,0,10" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_RecFileLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="RecordPathBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_RecFileTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Common_Browse}" Style="{StaticResource DeskButtonStyle}" Click="OnBrowseRecordPathClicked" />
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="84" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="94" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_RecFormatLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="RecordFormatCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="auto" Tag="auto" />
+                                <ComboBoxItem Content="mp4" Tag="mp4" />
+                                <ComboBoxItem Content="mkv" Tag="mkv" />
+                                <ComboBoxItem Content="m4a" Tag="m4a" />
+                                <ComboBoxItem Content="mka" Tag="mka" />
+                                <ComboBoxItem Content="opus" Tag="opus" />
+                                <ComboBoxItem Content="aac" Tag="aac" />
+                                <ComboBoxItem Content="flac" Tag="flac" />
+                                <ComboBoxItem Content="wav" Tag="wav" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="{DynamicResource Str_Pref_RecOrientLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="RecordOrientationCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="0°" Tag="0" />
+                                <ComboBoxItem Content="90°" Tag="90" />
+                                <ComboBoxItem Content="180°" Tag="180" />
+                                <ComboBoxItem Content="270°" Tag="270" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="7" Text="{DynamicResource Str_Pref_RecLimitLabel}" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="TimeLimitBox" Grid.Column="9" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_RecLimitTip}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 5: Input & Device -->
+            <TabItem Header="{DynamicResource Str_Pref_TabInputDevice}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <TextBlock Text="{DynamicResource Str_Pref_InputSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <CheckBox x:Name="ReadOnlyCheck" Content="{DynamicResource Str_Pref_ReadOnly}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="GamepadCheck" Content="{DynamicResource Str_Pref_Gamepad}" Margin="0,0,0,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </WrapPanel>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_KbdModeLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="KeyboardModeCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_KbdUhid}" Tag="uhid" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_KbdSdk}" Tag="sdk" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_Disabled}" Tag="disabled" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="{DynamicResource Str_Pref_MouseModeLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MouseModeCombo" Grid.Column="5" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_MouseUhid}" Tag="uhid" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_MouseSdk}" Tag="sdk" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_Disabled}" Tag="disabled" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_SdkInjectLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SdkKeyInjectCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="Raw Key Events (--raw-key-events)" Tag="RawKeyEvents" />
+                                <ComboBoxItem Content="Prefer Text (--prefer-text)" Tag="PreferText" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_SdkAuto}" Tag="Auto" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="3" Text="Mouse Bind" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="MouseBindPrefBox" Grid.Column="5" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_MouseBindTip}" />
+                        </Grid>
+
+                        <WrapPanel Margin="0,0,0,14">
+                            <CheckBox x:Name="NoKeyRepeatCheck" Content="{DynamicResource Str_Pref_NoKeyRepeat}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoMouseHoverCheck" Content="{DynamicResource Str_Pref_NoMouseHover}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoClipboardAutosyncCheck" Content="{DynamicResource Str_Pref_NoClipSync}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="LegacyPasteCheck" Content="Legacy Paste (--legacy-paste)" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="ShowTouchesCheck" Content="{DynamicResource Str_Pref_ShowTouches}" Margin="0,0,0,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </WrapPanel>
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="{DynamicResource Str_Pref_DeviceSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <CheckBox x:Name="TurnScreenOffCheck" Content="{DynamicResource Str_Pref_TurnScreenOff}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="KeepActiveCheck" Content="{DynamicResource Str_Pref_KeepActive}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="PowerOffOnCloseCheck" Content="{DynamicResource Str_Pref_PowerOffClose}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoPowerOnCheck" Content="{DynamicResource Str_Pref_NoPowerOn}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="DisableScreensaverCheck" Content="{DynamicResource Str_Pref_DisableScreensaver}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="NoCleanupCheck" Content="{DynamicResource Str_Pref_NoCleanup}" Margin="0,0,16,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                            <CheckBox x:Name="KillAdbOnCloseCheck" Content="{DynamicResource Str_Pref_KillAdb}" Margin="0,0,0,6" Style="{StaticResource DeskCheckBoxStyle}" />
+                        </WrapPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_ScreenTimeoutLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="ScreenOffTimeoutBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_ScreenTimeoutTip}" />
+                            <TextBlock Grid.Column="3" Text="Push Target" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="PushTargetBox" Grid.Column="5" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="Default: /sdcard/Download/" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 6: Window & Network -->
+            <TabItem Header="{DynamicResource Str_Pref_TabWindowNet}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <TextBlock Text="{DynamicResource Str_Pref_WindowSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_MainWinModeLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Top" Margin="0,2,0,0" />
+                            <StackPanel Grid.Column="1">
+                                <RadioButton x:Name="TaskbarModeRadio" GroupName="DisplayBarGroup" Style="{StaticResource DeskRadioButtonStyle}" Content="{DynamicResource Str_Pref_TaskbarRadio}" Margin="0,0,0,8" />
+                                <RadioButton x:Name="TrayOnlyModeRadio" GroupName="DisplayBarGroup" Style="{StaticResource DeskRadioButtonStyle}" Content="{DynamicResource Str_Pref_TrayOnlyRadio}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox x:Name="StartMinimizedCheck" Style="{StaticResource DeskCheckBoxStyle}" Content="{DynamicResource Str_Pref_StartMinCheck}" Margin="0,0,0,8" />
+                        <CheckBox x:Name="MinimizeToTrayCheck" Style="{StaticResource DeskCheckBoxStyle}" Content="{DynamicResource Str_Pref_MinToTrayCheck}" Margin="0,0,0,8" />
+                        <CheckBox x:Name="AlwaysOnTopCheck" Style="{StaticResource DeskCheckBoxStyle}" Content="{DynamicResource Str_Pref_AlwaysOnTopCheck}" Margin="0,0,0,14" />
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="{DynamicResource Str_Pref_ConnSectionTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ConnMethodLabel" Grid.Column="0" Text="{DynamicResource Str_Pref_ConnMethodLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ConnectionModeCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}" AutomationProperties.LabeledBy="{Binding ElementName=ConnMethodLabel}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_ConnAuto}" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_ConnTcpIp}" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Pref_SelectorLabel}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <ComboBox x:Name="DeviceSelectorCombo" Grid.Column="1" Style="{StaticResource DeskComboBoxStyle}">
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_SelAuto}" Tag="Auto" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_SelUsb}" Tag="UsbOnly" />
+                                <ComboBoxItem Content="{DynamicResource Str_Pref_SelTcpIp}" Tag="TcpIpOnly" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TcpIpLabel" Grid.Column="0" Text="IP:Port TCP/IP" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="LastTcpIpBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" FontFamily="{StaticResource Win11MonoFont}" AutomationProperties.LabeledBy="{Binding ElementName=TcpIpLabel}" ToolTip="{DynamicResource Str_Pref_TcpIpTip}" />
+                            <Button Grid.Column="3" Content="{DynamicResource Str_Pref_WirelessWizardBtn}" Style="{StaticResource DeskButtonStyle}" Click="OnOpenWirelessWizardClicked" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="85" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="115" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="75" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="75" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Port Range (--port)" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="PortRangeBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" ToolTip="{DynamicResource Str_Pref_PortRangeTip}" />
+                            <TextBlock Grid.Column="3" Text="Tunnel Host" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="TunnelHostBox" Grid.Column="5" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" />
+                            <TextBlock Grid.Column="7" Text="Tunnel Port" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="TunnelPortBox" Grid.Column="9" Style="{StaticResource DeskTextBoxStyle}" />
+                        </Grid>
+
+                        <CheckBox x:Name="ForceAdbForwardCheck" Style="{StaticResource DeskCheckBoxStyle}" Content="{DynamicResource Str_Pref_ForceAdbForward}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 7: Advanced -->
+            <TabItem Header="{DynamicResource Str_Pref_TabAdvanced}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="20,15,16,15">
+                        <CheckBox x:Name="UseBundledEngineCheck"
+                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                  Content="{DynamicResource Str_Pref_UseBundledEngine}"
+                                  Margin="0,0,0,12"
+                                  Checked="OnUseBundledEngineToggled"
+                                  Unchecked="OnUseBundledEngineToggled" />
+
+                        <Grid x:Name="CustomScrcpyRow" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ScrcpyPathLabel" Grid.Column="0" Text="scrcpy.exe" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="ScrcpyPathBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" AutomationProperties.LabeledBy="{Binding ElementName=ScrcpyPathLabel}" TextChanged="OnBinaryPathChanged" />
+                            <Button x:Name="BrowseScrcpyButton" Grid.Column="3" Content="{DynamicResource Str_Common_Browse}" Style="{StaticResource DeskButtonStyle}" Click="OnBrowseScrcpyClicked" />
+                        </Grid>
+
+                        <Grid x:Name="CustomAdbRow" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="AdbPathLabel" Grid.Column="0" Text="adb.exe" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="AdbPathBox" Grid.Column="1" Style="{StaticResource DeskTextBoxStyle}" AutomationProperties.LabeledBy="{Binding ElementName=AdbPathLabel}" TextChanged="OnBinaryPathChanged" />
+                            <Button x:Name="BrowseAdbButton" Grid.Column="3" Content="{DynamicResource Str_Common_Browse}" Style="{StaticResource DeskButtonStyle}" Click="OnBrowseAdbClicked" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ExtraCliLabel" Grid.Column="0" Text="Extra CLI" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                            <TextBox x:Name="ExtraArgsBox" Grid.Column="1" FontFamily="{StaticResource Win11MonoFont}" Style="{StaticResource DeskTextBoxStyle}" AutomationProperties.LabeledBy="{Binding ElementName=ExtraCliLabel}" />
+                            <Button x:Name="AutoDetectButton" Grid.Column="3" Content="Auto-Detect" Style="{StaticResource DeskButtonStyle}" Click="OnAutoDetectClicked" />
+                        </Grid>
+
+                        <TextBlock x:Name="BinaryValidationText" Text="" FontSize="12" FontWeight="Normal" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <Button Content="{DynamicResource Str_Pref_OpenConfigFolderBtn}" Style="{StaticResource DeskButtonStyle}" HorizontalAlignment="Left" Click="OnOpenConfigFolderClicked" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Bottom Action Row -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="{DynamicResource Str_Common_Reset}" MinWidth="76" Style="{StaticResource DeskButtonStyle}" Click="OnResetClicked" />
+            <Button Grid.Column="2" Content="{DynamicResource Str_Pref_RestoreDefaultsBtn}" MinWidth="126" Style="{StaticResource DeskButtonStyle}" Click="OnRestoreDefaultsClicked" />
+            <Button Grid.Column="4" Content="{DynamicResource Str_Common_Save}" MinWidth="84" IsDefault="True" Style="{StaticResource AccentButtonStyle}" Click="OnSaveClicked" />
+            <Button Grid.Column="6" Content="{DynamicResource Str_Common_Cancel}" MinWidth="84" IsCancel="True" Style="{StaticResource DeskButtonStyle}" Click="OnCancelClicked" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,41 @@
+# Build & publish outputs
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+artifacts/
+dist/
+out/
+
+# WPF MSBuild temporary compilation artifacts
+*_wpftmp.*
+
+# IDE & editor files
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local runtime configuration, write-probe files, logs, and test output
+config.json
+config.json.tmp
+.write_test_*
+[Ll]ogs/
+*.log
+TestResults/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Keep bundled application assets tracked even if broader extension rules are added
+!ScrcpyDeck/Assets/app.ico
+!ScrcpyDeck/Assets/app.svg
+!ScrcpyDeck/Assets/scrcpy-runtime.pak

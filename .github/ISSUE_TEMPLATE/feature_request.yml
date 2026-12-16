@@ -1,0 +1,20 @@
+name: Feature Request
+description: Suggest an improvement or new capability for ScrcpyDeck
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case or Problem
+      description: Describe what workflow you are trying to accomplish.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Behavior
+      description: Describe how you would like this to work inside ScrcpyDeck.
+    validations:
+      required: true

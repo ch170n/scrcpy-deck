@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <LangVersion>latest</LangVersion>
+    <Copyright>Copyright (c) 2026 ScrcpyDeck Contributors</Copyright>
+  </PropertyGroup>
+</Project>

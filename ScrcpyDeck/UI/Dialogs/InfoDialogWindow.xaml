@@ -1,0 +1,88 @@
+<Window x:Class="ScrcpyDeck.UI.Dialogs.InfoDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScrcpyDeck"
+        Width="540"
+        MaxHeight="640"
+        SizeToContent="Height"
+        ResizeMode="CanResize"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource Win11SansFont}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        Background="{DynamicResource DialogBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="pack://application:,,,/ScrcpyDeck;component/Assets/app.ico">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="16" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{DynamicResource PanelBgBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="18,16,2,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="HeadingText"
+                           Grid.Row="0"
+                           Text="ScrcpyDeck"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Margin="0,0,14,8" />
+                <TextBox x:Name="BodyText"
+                         Grid.Row="1"
+                         Text=""
+                         IsReadOnly="True"
+                         BorderThickness="0"
+                         Padding="0,0,14,0"
+                         Background="Transparent"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         SelectionBrush="{DynamicResource AccentBrush}"
+                         FontSize="12.5"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         MaxHeight="440" />
+                <FlowDocumentScrollViewer x:Name="RichDocumentViewer"
+                                          Grid.Row="1"
+                                          Visibility="Collapsed"
+                                          IsToolBarVisible="False"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Background="Transparent"
+                                          Foreground="{DynamicResource TextSecondaryBrush}"
+                                          SelectionBrush="{DynamicResource AccentBrush}"
+                                          FontFamily="{StaticResource Win11SansFont}"
+                                          FontSize="12.5"
+                                          Padding="0"
+                                          FocusVisualStyle="{x:Null}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Button x:Name="SecondaryActionButton"
+                    Content=""
+                    Visibility="Collapsed"
+                    Padding="14,6"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource DeskButtonStyle}"
+                    Click="OnSecondaryActionClicked" />
+            <Button Content="OK"
+                    MinWidth="88"
+                    HorizontalAlignment="Right"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="OnOkClicked" />
+        </Grid>
+    </Grid>
+</Window>

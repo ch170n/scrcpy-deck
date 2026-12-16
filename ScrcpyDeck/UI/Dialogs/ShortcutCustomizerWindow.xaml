@@ -1,0 +1,352 @@
+<Window x:Class="ScrcpyDeck.UI.Dialogs.ShortcutCustomizerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Str_Sc_WindowTitle}"
+        Width="800"
+        Height="690"
+        MinWidth="720"
+        MinHeight="580"
+        ResizeMode="CanResize"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource Win11SansFont}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        Background="{DynamicResource DialogBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+
+    <Grid Margin="18,16,18,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Section 1: Global Hotkey & scrcpy MOD -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource FrameBgBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16,14">
+            <StackPanel>
+                <!-- Row A: Global Toggle Hotkey -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,14,0"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Str_Sc_GlobalToggleTitle}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Str_Sc_GlobalToggleHint}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBox x:Name="GlobalHotkeyBox"
+                             Grid.Column="1"
+                             IsReadOnly="True"
+                             FontFamily="{StaticResource Win11MonoFont}"
+                             Style="{StaticResource DeskTextBoxStyle}"
+                             VerticalAlignment="Center"
+                             AutomationProperties.Name="Global Toggle Hotkey" />
+                    <Button x:Name="RecordGlobalHotkeyBtn"
+                            Grid.Column="3"
+                            Content="{DynamicResource Str_Pref_RecordBtn}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource DeskButtonStyle}"
+                            Click="OnRecordGlobalHotkeyClicked" />
+                    <Button Grid.Column="5"
+                            Content="{DynamicResource Str_Common_Default}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource DeskButtonStyle}"
+                            Click="OnResetGlobalHotkeyClicked" />
+                </Grid>
+
+                <Border Height="1"
+                        Background="{DynamicResource DividerBrush}"
+                        Margin="0,12,0,12" />
+
+                <!-- Row B: Built-in scrcpy main combination key -->
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,8">
+                        <TextBlock Text="{DynamicResource Str_Sc_MainComboTitle}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Str_Sc_MainComboHint}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <CheckBox x:Name="ModLAltCheck" Content="Left Alt" Margin="0,2,16,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                        <CheckBox x:Name="ModRAltCheck" Content="Right Alt" Margin="0,2,16,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                        <CheckBox x:Name="ModLCtrlCheck" Content="Left Ctrl" Margin="0,2,16,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                        <CheckBox x:Name="ModRCtrlCheck" Content="Right Ctrl" Margin="0,2,16,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                        <CheckBox x:Name="ModLSuperCheck" Content="Left Win" Margin="0,2,16,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                        <CheckBox x:Name="ModRSuperCheck" Content="Right Win" Margin="0,2,0,2" Style="{StaticResource DeskCheckBoxStyle}" Checked="OnShortcutModCheckChanged" Unchecked="OnShortcutModCheckChanged" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <Border Height="1"
+                        Background="{DynamicResource DividerBrush}"
+                        Margin="0,10,0,10" />
+
+                <!-- Row C: Mouse Secondary Click Bindings -->
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,8">
+                        <TextBlock Text="{DynamicResource Str_Sc_MouseButtonsTitle}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Str_Sc_MouseButtonsHint}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="165" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="MouseBindPresetCombo"
+                                  Grid.Column="0"
+                                  Style="{StaticResource DeskComboBoxStyle}"
+                                  AutomationProperties.Name="{DynamicResource Str_Sc_MouseButtonsTitle}"
+                                  SelectionChanged="OnMouseBindPresetChanged">
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetAuto}" Tag="" />
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetShortcut}" Tag="bhsn:++++" />
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetShift}" Tag="++++:bhsn" />
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetPassAll}" Tag="++++:++++" />
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetDisableAll}" Tag="----:----" />
+                            <ComboBoxItem Content="{DynamicResource Str_Sc_MousePresetCustom}" Tag="CUSTOM" />
+                        </ComboBox>
+                        <TextBox x:Name="MouseBindCustomBox"
+                                 Grid.Column="2"
+                                 FontFamily="{StaticResource Win11MonoFont}"
+                                 Style="{StaticResource DeskTextBoxStyle}"
+                                 AutomationProperties.Name="{DynamicResource Str_Sc_MousePresetCustom}"
+                                 ToolTip="{DynamicResource Str_Sc_MouseBindCustomTip}"
+                                 TextChanged="OnMouseBindCustomTextChanged" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Section 2: Search, Category Filter & Status Banner -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="195" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="SearchShortcutBox"
+                     Grid.Column="0"
+                     Style="{StaticResource DeskTextBoxStyle}"
+                     ToolTip="{DynamicResource Str_Sc_SearchTip}"
+                     AutomationProperties.Name="{DynamicResource Str_Sc_ColAction}"
+                     TextChanged="OnSearchOrFilterChanged" />
+
+            <ComboBox x:Name="CategoryFilterCombo"
+                      Grid.Column="2"
+                      Style="{StaticResource DeskComboBoxStyle}"
+                      AutomationProperties.Name="{DynamicResource Str_Sc_CatAll}"
+                      SelectionChanged="OnSearchOrFilterChanged">
+                <ComboBoxItem Content="{DynamicResource Str_Sc_CatAll}" IsSelected="True" />
+                <ComboBoxItem Content="{DynamicResource Str_Sc_CatDisplay}" />
+                <ComboBoxItem Content="{DynamicResource Str_Sc_CatDevice}" />
+                <ComboBoxItem Content="{DynamicResource Str_Sc_CatPanel}" />
+                <ComboBoxItem Content="{DynamicResource Str_Sc_CatCamera}" />
+            </ComboBox>
+        </Grid>
+
+        <!-- Section 3: Scrollable List of All 34 Built-in scrcpy Shortcuts -->
+        <Border Grid.Row="4"
+                Background="{DynamicResource FrameBgBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Column Header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource PanelBgBrush}"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="8,8,0,0"
+                        Padding="14,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="148" />
+                            <ColumnDefinition Width="152" />
+                            <ColumnDefinition Width="134" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Str_Sc_ColEnabled}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Str_Sc_ColAction}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="{DynamicResource Str_Sc_ColDefault}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="3" Text="{DynamicResource Str_Sc_ColActiveShortcut}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="4" Text="{DynamicResource Str_Sc_ColEdit}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+                </Border>
+
+                <!-- Shortcut Rows -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="ShortcutsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,7">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="42" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="135" />
+                                            <ColumnDefinition Width="165" />
+                                            <ColumnDefinition Width="134" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox Grid.Column="0"
+                                                  IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                  Style="{StaticResource DeskCheckBoxStyle}"
+                                                  VerticalAlignment="Center"
+                                                  Checked="OnRowEnabledToggled"
+                                                  Unchecked="OnRowEnabledToggled" />
+
+                                        <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding DefaultText}"
+                                                   FontFamily="{StaticResource Win11MonoFont}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,0,8,0" />
+
+                                        <Border Grid.Column="3"
+                                                Background="{DynamicResource InputBgBrush}"
+                                                BorderBrush="{DynamicResource InputBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="8,4"
+                                                Margin="0,0,10,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ActiveShortcutText}"
+                                                       FontFamily="{StaticResource Win11MonoFont}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding ActiveShortcutForeground}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="{Binding RecordButtonLabel}"
+                                                    MinWidth="66"
+                                                    MinHeight="28"
+                                                    Padding="8,3"
+                                                    FontSize="12"
+                                                    Style="{StaticResource DeskButtonStyle}"
+                                                    Tag="{Binding}"
+                                                    Click="OnRecordRowShortcutClicked" />
+                                            <Button Content="{DynamicResource Str_Common_Reset}"
+                                                    MinWidth="54"
+                                                    MinHeight="28"
+                                                    Padding="8,3"
+                                                    Margin="6,0,0,0"
+                                                    FontSize="12"
+                                                    IsEnabled="{Binding CanReset}"
+                                                    Style="{StaticResource DeskButtonStyle}"
+                                                    Tag="{Binding}"
+                                                    Click="OnResetRowShortcutClicked" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Inline Recorder / Conflict Hint Footer -->
+                <Border Grid.Row="2"
+                        Background="{DynamicResource PanelBgBrush}"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,8,8"
+                        Padding="14,7">
+                    <TextBlock x:Name="RecorderStatusText"
+                               Text="{DynamicResource Str_Sc_FooterHint}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Section 4: Dialog Footer Actions -->
+        <Grid Grid.Row="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="{DynamicResource Str_Sc_ResetAllBtn}"
+                    Style="{StaticResource DeskButtonStyle}"
+                    Click="OnResetAllClicked" />
+
+            <Button Grid.Column="2"
+                    Content="{DynamicResource Str_Common_Save}"
+                    MinWidth="88"
+                    IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="OnSaveClicked" />
+
+            <Button Grid.Column="4"
+                    Content="{DynamicResource Str_Common_Cancel}"
+                    MinWidth="88"
+                    IsCancel="True"
+                    Style="{StaticResource DeskButtonStyle}"
+                    Click="OnCancelClicked" />
+        </Grid>
+    </Grid>
+</Window>

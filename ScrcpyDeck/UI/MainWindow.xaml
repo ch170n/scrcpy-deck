@@ -1,0 +1,977 @@
+<Window x:Class="ScrcpyDeck.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ScrcpyDeck.UI.Controls"
+        Title="ScrcpyDeck"
+        Width="700"
+        Height="660"
+        MinWidth="600"
+        MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource Win11SansFont}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        PreviewKeyDown="OnMainWindowPreviewKeyDown"
+        StateChanged="OnWindowStateChanged"
+        Closing="OnWindowClosing">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- Row 0: Pinned Classic Top Menu Bar -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 1: Scrollable Main Content Canvas -->
+            <RowDefinition Height="*" />
+            <!-- Row 2: Pinned Bottom Status Bar -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Top Menu Bar (File | Edit | View | Help) -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource TopBarBgBrush}"
+                BorderBrush="{DynamicResource TopBarBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="6,1,6,1"
+                Margin="0,0,0,2">
+            <Menu Style="{StaticResource DeskTopMenuStyle}"
+                  Margin="0">
+                <MenuItem Header="{DynamicResource Str_Menu_File}" Style="{StaticResource DeskMenuItemStyle}">
+                    <MenuItem x:Name="MenuStartStopItem"
+                              Header="{DynamicResource Str_Menu_Start}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnStartStopClicked" />
+                    <Separator />
+                    <MenuItem Header="{DynamicResource Str_Menu_HideTray}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnHideToTrayClicked" />
+                    <MenuItem Header="{DynamicResource Str_Menu_Exit}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnExplicitExitClicked" />
+                </MenuItem>
+
+                <MenuItem Header="{DynamicResource Str_Menu_Edit}" Style="{StaticResource DeskMenuItemStyle}">
+                    <MenuItem Header="{DynamicResource Str_Menu_WirelessSetup}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnOpenWirelessPopupClicked" />
+                    <MenuItem Header="{DynamicResource Str_Menu_CustomizeShortcuts}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnOpenShortcutCustomizerPopupClicked" />
+                    <Separator />
+                    <MenuItem Header="{DynamicResource Str_Menu_Preferences}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnOpenPreferencesPopupClicked" />
+                </MenuItem>
+
+                <MenuItem Header="{DynamicResource Str_Menu_View}" Style="{StaticResource DeskMenuItemStyle}">
+                    <MenuItem x:Name="MenuShowLogItem"
+                              Header="{DynamicResource Str_Menu_ShowLog}"
+                              IsCheckable="True"
+                              IsChecked="True"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnMenuShowLogToggled" />
+                    <MenuItem x:Name="MenuDetachLogItem"
+                              Header="{DynamicResource Str_Menu_DetachLog}"
+                              IsCheckable="True"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnMenuDetachLogToggled" />
+                    <Separator />
+                    <MenuItem x:Name="MenuDetachVideoItem"
+                              Header="{DynamicResource Str_Menu_DetachVideo}"
+                              IsCheckable="True"
+                              IsEnabled="False"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnMenuDetachVideoToggled" />
+                    <MenuItem x:Name="MenuFullscreenVideoItem"
+                              Header="{DynamicResource Str_Menu_FullscreenVideo}"
+                              IsEnabled="False"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnFullscreenAndroidDisplayClicked" />
+                    <Separator />
+                    <MenuItem x:Name="MenuDarkThemeItem"
+                              Header="{DynamicResource Str_Menu_DarkMode}"
+                              IsCheckable="True"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnSwitchDarkThemeClicked" />
+                    <MenuItem x:Name="MenuLightThemeItem"
+                              Header="{DynamicResource Str_Menu_LightMode}"
+                              IsCheckable="True"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnSwitchLightThemeClicked" />
+                    <Separator />
+                    <MenuItem Header="{DynamicResource Str_Menu_ClearLog}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnClearLogsClicked" />
+                </MenuItem>
+
+                <MenuItem Header="{DynamicResource Str_Menu_Help}" Style="{StaticResource DeskMenuItemStyle}">
+                    <MenuItem Header="{DynamicResource Str_Menu_HelpShortcuts}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnShowShortcutsPopupClicked" />
+                    <MenuItem Header="{DynamicResource Str_Menu_CopyParams}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnCopyCliCommandClicked" />
+                    <Separator />
+                    <MenuItem Header="{DynamicResource Str_Menu_About}"
+                              Style="{StaticResource DeskMenuItemStyle}"
+                              Click="OnShowAboutPopupClicked" />
+                </MenuItem>
+            </Menu>
+        </Border>
+
+        <!-- Row 1: Scrollable Workspace Canvas -->
+        <ScrollViewer x:Name="MainContentScrollViewer"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="False"
+                      PanningMode="VerticalOnly"
+                      ScrollChanged="OnMainScrollChanged"
+                      SizeChanged="OnMainScrollViewerSizeChanged">
+            <StackPanel Margin="0,0,0,6">
+
+                <!-- Section 1: Computer Identity & Hotkey Info Line -->
+                <Grid Margin="18,4,18,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ComputerIdentityText"
+                               Grid.Column="0"
+                               Text="This computer's name: DESKTOP"
+                               FontSize="13"
+                               VerticalAlignment="Center" />
+
+                    <!-- Pencil Button (opens Preferences pop-up) -->
+                    <Button Grid.Column="1"
+                            Style="{StaticResource FlatIconButtonStyle}"
+                            Margin="6,0,0,0"
+                            ToolTip="{DynamicResource Str_Main_OpenPrefsTip}"
+                            AutomationProperties.Name="{DynamicResource Str_Main_OpenPrefsTip}"
+                            Click="OnOpenPreferencesPopupClicked">
+                        <Path Data="M 10.8 1.5 L 13.5 4.2 L 4.8 12.9 L 1.5 13.5 L 2.1 10.2 Z"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.4"
+                              StrokeLineJoin="Round"
+                              Width="14"
+                              Height="14"
+                              Stretch="Uniform" />
+                    </Button>
+
+                    <TextBlock x:Name="HeaderHotkeyText"
+                               Grid.Column="3"
+                               Text="Hotkey: Ctrl + Alt + A"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Section 2: All scrcpy Modes & Combinable Controls Card -->
+                <Border Background="{DynamicResource FrameBgBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="16,0,16,8"
+                        Padding="20,16,20,16">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Str_Main_ModeSectionHeader}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="0,0,0,10" />
+
+                        <!-- Row 1: Primary scrcpy Operation Mode Selector + Quick Record & Read-Only -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="OperationModeLabel"
+                                       Grid.Column="0"
+                                       Text="{DynamicResource Str_Main_OperationModeLabel}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+
+                            <ComboBox x:Name="OperationModeQuickCombo"
+                                      Grid.Column="2"
+                                      Style="{StaticResource DeskComboBoxStyle}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=OperationModeLabel}"
+                                      SelectionChanged="OnOperationModeQuickChanged">
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeDisplay}" Tag="Display" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeVirtualDisplay}" Tag="VirtualDisplay" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeCamera}" Tag="Camera" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeNoVideo}" Tag="NoVideo" />
+                                <ComboBoxItem Content="{DynamicResource Str_Main_OpModeOtg}" Tag="Otg" />
+                            </ComboBox>
+
+                            <CheckBox x:Name="RecordQuickCheck"
+                                      Grid.Column="4"
+                                      Content="{DynamicResource Str_Main_Record}"
+                                      ToolTip="{DynamicResource Str_Main_RecordTip}"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged" />
+
+                            <CheckBox x:Name="ReadOnlyQuickCheck"
+                                      Grid.Column="6"
+                                      Content="{DynamicResource Str_Main_ReadOnly}"
+                                      ToolTip="{DynamicResource Str_Main_ReadOnlyTip}"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged" />
+                        </Grid>
+
+                        <!-- Contextual Quick Bar A: Virtual Display (new-display, flex-display, start-app) -->
+                        <Border x:Name="VirtualDisplayQuickPanel"
+                                Background="{DynamicResource PanelBgBrush}"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12,8"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="125" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="{DynamicResource Str_Main_VdResLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBox x:Name="VdQuickSpecBox"
+                                         Grid.Column="2"
+                                         FontFamily="{StaticResource Win11MonoFont}"
+                                         Style="{StaticResource DeskTextBoxStyle}"
+                                         ToolTip="{DynamicResource Str_Main_VdResTip}"
+                                         TextChanged="OnQuickInlineOptionTextChanged" />
+
+                                <TextBlock Grid.Column="4" Text="{DynamicResource Str_Main_VdStartAppLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBox x:Name="VdQuickAppBox"
+                                         Grid.Column="6"
+                                         FontFamily="{StaticResource Win11MonoFont}"
+                                         Style="{StaticResource DeskTextBoxStyle}"
+                                         ToolTip="{DynamicResource Str_Main_VdStartAppTip}"
+                                         TextChanged="OnQuickInlineOptionTextChanged" />
+
+                                <CheckBox x:Name="FlexDisplayQuickCheck"
+                                          Grid.Column="8"
+                                          Content="{DynamicResource Str_Main_VdFlex}"
+                                          ToolTip="{DynamicResource Str_Main_VdFlexTip}"
+                                          Style="{StaticResource DeskCheckBoxStyle}"
+                                          Checked="OnCombinableModeChanged"
+                                          Unchecked="OnCombinableModeChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Contextual Quick Bar B: Camera Mode (video-source=camera) -->
+                        <Border x:Name="CameraQuickPanel"
+                                Background="{DynamicResource PanelBgBrush}"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12,8"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="{DynamicResource Str_Main_CamFacingLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CameraQuickFacingCombo"
+                                          Grid.Column="2"
+                                          Style="{StaticResource DeskComboBoxStyle}"
+                                          SelectionChanged="OnCameraQuickFacingChanged">
+                                    <ComboBoxItem Content="{DynamicResource Str_Main_CamBack}" Tag="back" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Main_CamFront}" Tag="front" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Main_CamExternal}" Tag="external" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Main_CamAny}" Tag="any" />
+                                </ComboBox>
+
+                                <TextBlock Grid.Column="4" Text="{DynamicResource Str_Main_CamSizeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBox x:Name="CameraQuickSizeBox"
+                                         Grid.Column="6"
+                                         FontFamily="{StaticResource Win11MonoFont}"
+                                         Style="{StaticResource DeskTextBoxStyle}"
+                                         ToolTip="{DynamicResource Str_Main_CamSizeTip}"
+                                         TextChanged="OnQuickInlineOptionTextChanged" />
+
+                                <CheckBox x:Name="CameraQuickTorchCheck"
+                                          Grid.Column="8"
+                                          Content="{DynamicResource Str_Main_CamTorch}"
+                                          ToolTip="{DynamicResource Str_Main_CamTorchTip}"
+                                          Style="{StaticResource DeskCheckBoxStyle}"
+                                          Checked="OnCombinableModeChanged"
+                                          Unchecked="OnCombinableModeChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Contextual Quick Bar C: Recording (record) -->
+                        <Border x:Name="RecordQuickPanel"
+                                Background="{DynamicResource PanelBgBrush}"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12,8"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="{DynamicResource Str_Main_RecOutputLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBox x:Name="RecordQuickPathBox"
+                                         Grid.Column="2"
+                                         Style="{StaticResource DeskTextBoxStyle}"
+                                         ToolTip="{DynamicResource Str_Main_RecOutputTip}"
+                                         TextChanged="OnQuickInlineOptionTextChanged" />
+
+                                <Button Grid.Column="4"
+                                        Content="{DynamicResource Str_Common_Browse}"
+                                        MinHeight="28"
+                                        Padding="10,3"
+                                        FontSize="12"
+                                        Style="{StaticResource DeskButtonStyle}"
+                                        Click="OnBrowseQuickRecordClicked" />
+
+                                <CheckBox x:Name="NoPlaybackQuickCheck"
+                                          Grid.Column="6"
+                                          Content="{DynamicResource Str_Main_RecNoPlayback}"
+                                          ToolTip="{DynamicResource Str_Main_RecNoPlaybackTip}"
+                                          Style="{StaticResource DeskCheckBoxStyle}"
+                                          Checked="OnCombinableModeChanged"
+                                          Unchecked="OnCombinableModeChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Combinable Mode CheckBoxes Grid (2 Columns x 3 Rows) -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Mode 1: No Audio -->
+                            <CheckBox x:Name="NoAudioModeCheck"
+                                      Grid.Row="0" Grid.Column="0"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str_Main_NoAudioTitle}" FontSize="13" />
+                                    <TextBlock x:Name="NoAudioSubtitleText"
+                                               Text="{DynamicResource Str_Main_NoAudioSubtitle}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <!-- Mode 2: Gamepad UHID / AOA -->
+                            <CheckBox x:Name="GamepadModeCheck"
+                                      Grid.Row="0" Grid.Column="2"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged">
+                                <StackPanel>
+                                    <TextBlock x:Name="GamepadTitleText" Text="{DynamicResource Str_Main_GamepadTitle}" FontSize="13" />
+                                    <TextBlock x:Name="GamepadSubtitleText"
+                                               Text="{DynamicResource Str_Main_GamepadSubtitle}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <!-- Mode 3: Keyboard UHID / AOA -->
+                            <CheckBox x:Name="UhidKeyboardModeCheck"
+                                      Grid.Row="2" Grid.Column="0"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged">
+                                <StackPanel>
+                                    <TextBlock x:Name="UhidKeyboardTitleText" Text="{DynamicResource Str_Main_KeyboardTitle}" FontSize="13" />
+                                    <TextBlock x:Name="UhidKeyboardSubtitleText"
+                                               Text="{DynamicResource Str_Main_KeyboardSubtitle}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <!-- Mode 4: Mouse UHID / AOA -->
+                            <CheckBox x:Name="UhidMouseModeCheck"
+                                      Grid.Row="2" Grid.Column="2"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged">
+                                <StackPanel>
+                                    <TextBlock x:Name="UhidMouseTitleText" Text="{DynamicResource Str_Main_MouseTitle}" FontSize="13" />
+                                    <TextBlock x:Name="UhidMouseSubtitleText"
+                                               Text="{DynamicResource Str_Main_MouseSubtitle}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <!-- Mode 5: Turn Screen Off -->
+                            <CheckBox x:Name="TurnScreenOffModeCheck"
+                                      Grid.Row="4" Grid.Column="0"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Content="{DynamicResource Str_Main_TurnScreenOff}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged" />
+
+                            <!-- Mode 6: Stay Awake -->
+                            <CheckBox x:Name="StayAwakeModeCheck"
+                                      Grid.Row="4" Grid.Column="2"
+                                      Style="{StaticResource DeskCheckBoxStyle}"
+                                      Content="{DynamicResource Str_Main_StayAwake}"
+                                      Checked="OnCombinableModeChanged"
+                                      Unchecked="OnCombinableModeChanged" />
+                        </Grid>
+
+                        <!-- Target Device & Quick Dialog Buttons Row -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="TargetDeviceLabel"
+                                       Grid.Column="0"
+                                       Text="{DynamicResource Str_Main_TargetDeviceLabel}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+
+                            <ComboBox x:Name="TargetDeviceCombo"
+                                      Grid.Column="2"
+                                      Style="{StaticResource DeskComboBoxStyle}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=TargetDeviceLabel}"
+                                      SelectionChanged="OnTargetDeviceSelectionChanged" />
+
+                            <Button Grid.Column="4"
+                                    Content="{DynamicResource Str_Main_HotkeyBtn}"
+                                    ToolTip="{DynamicResource Str_Main_HotkeyBtnTip}"
+                                    Style="{StaticResource DeskButtonStyle}"
+                                    Click="OnOpenShortcutCustomizerPopupClicked" />
+
+                            <Button Grid.Column="6"
+                                    Content="{DynamicResource Str_Main_WirelessSetupBtn}"
+                                    Style="{StaticResource DeskButtonStyle}"
+                                    Click="OnOpenWirelessPopupClicked" />
+                        </Grid>
+
+                        <!-- Bottom Action Row inside Card -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="ModeStatusHintText"
+                                       Grid.Column="0"
+                                       Text="No Video + No Audio"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       FontSize="12.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Left"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,0,12,0" />
+
+                            <Button x:Name="ToggleFocusQuickButton"
+                                    Grid.Column="1"
+                                    Content="{DynamicResource Str_Main_ToggleControlBtn}"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource DeskButtonStyle}"
+                                    Click="OnToggleControlClicked" />
+
+                            <Button x:Name="StartStopButton"
+                                    Grid.Column="3"
+                                    Content="{DynamicResource Str_Common_Start}"
+                                    MinWidth="96"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Click="OnStartStopClicked" />
+
+                            <Button x:Name="RefreshOrRestartButton"
+                                    Grid.Column="5"
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    ToolTip="{DynamicResource Str_Main_RefreshRestartTip}"
+                                    AutomationProperties.Name="{DynamicResource Str_Main_RefreshRestartTip}"
+                                    Style="{StaticResource DeskButtonStyle}"
+                                    Click="OnRefreshOrRestartClicked">
+                                <Path Data="M 8 2 A 6 6 0 1 1 2.6 5.4 M 8 0.5 L 8 3.8 L 4.8 3.8"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="14"
+                                      Height="14"
+                                      Stretch="Uniform" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Section 3a: Compact Banner when Android View is Open in Separate Window -->
+                <Border x:Name="DetachedVideoNoticeCard"
+                        Background="{DynamicResource FrameBgBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="16,0,16,8"
+                        Padding="14,9"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="DetachedVideoNoticeText"
+                                   Grid.Column="0"
+                                   Text="{DynamicResource Str_Stage_DetachedNotice}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,10,0" />
+
+                        <Button Grid.Column="1"
+                                Content="{DynamicResource Str_Common_Show}"
+                                Padding="11,3"
+                                MinHeight="28"
+                                FontSize="12"
+                                Style="{StaticResource DeskButtonStyle}"
+                                Click="OnFocusDetachedAndroidDisplayClicked" />
+
+                        <Button Grid.Column="3"
+                                Content="{DynamicResource Str_Common_Fullscreen}"
+                                Padding="11,3"
+                                MinHeight="28"
+                                FontSize="12"
+                                Style="{StaticResource DeskButtonStyle}"
+                                Click="OnFullscreenAndroidDisplayClicked" />
+
+                        <Button Grid.Column="5"
+                                Content="{DynamicResource Str_Common_Dock}"
+                                Padding="11,3"
+                                MinHeight="28"
+                                FontSize="12"
+                                Style="{StaticResource DeskButtonStyle}"
+                                Click="OnDockAndroidDisplayClicked" />
+                    </Grid>
+                </Border>
+
+                <!-- Section 3b: Resizable Embedded Native Android Display Stage -->
+                <StackPanel x:Name="EmbeddedVideoStageContainer"
+                            Margin="16,0,16,2"
+                            Visibility="Collapsed">
+                    <Border x:Name="EmbeddedVideoStageCard"
+                            Height="420"
+                            MinHeight="220"
+                            Background="#141414"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8,10,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Embedded Screen Header + Contextual Navigation/Camera + Pop-Out + Fullscreen -->
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock x:Name="EmbeddedStageStatusText"
+                                           Grid.Column="0"
+                                           Text="{DynamicResource Str_Stage_IdleStatus}"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                           FontSize="12"
+                                           Foreground="#D4D4D4"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,8,0" />
+
+                                <!-- Standard Display Navigation Controls -->
+                                <StackPanel x:Name="DisplayNavButtonsPanel" Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="{DynamicResource Str_Nav_Back}"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnAndroidBackClicked" />
+                                    <Button Content="{DynamicResource Str_Nav_Home}"
+                                            Margin="5,0,0,0"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnAndroidHomeClicked" />
+                                    <Button Content="{DynamicResource Str_Nav_Apps}"
+                                            Margin="5,0,0,0"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnAndroidAppSwitchClicked" />
+                                </StackPanel>
+
+                                <!-- Camera Mode Controls (Torch & Zoom) -->
+                                <StackPanel x:Name="CameraControlsButtonsPanel" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
+                                    <Button Content="{DynamicResource Str_Cam_TorchOn}"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnCameraTorchOnClicked" />
+                                    <Button Content="{DynamicResource Str_Cam_TorchOff}"
+                                            Margin="5,0,0,0"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnCameraTorchOffClicked" />
+                                    <Button Content="{DynamicResource Str_Cam_ZoomOut}"
+                                            Margin="5,0,0,0"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnCameraZoomOutClicked" />
+                                    <Button Content="{DynamicResource Str_Cam_ZoomIn}"
+                                            Margin="5,0,0,0"
+                                            Style="{StaticResource DarkStageCompactButtonStyle}"
+                                            Click="OnCameraZoomInClicked" />
+                                </StackPanel>
+
+                                <!-- Detach Android View to Separate Window Button -->
+                                <Button Grid.Column="3"
+                                        Style="{StaticResource DarkStageIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Stage_DetachTip}"
+                                        AutomationProperties.Name="{DynamicResource Str_Stage_DetachTip}"
+                                        Click="OnDetachAndroidDisplayClicked">
+                                    <Path Data="M 8.5 1.5 L 13.5 1.5 L 13.5 6.5 M 13.5 1.5 L 6.5 8.5 M 11.5 9 L 11.5 13 L 2 13 L 2 3.5 L 6 3.5"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Width="14"
+                                          Height="14"
+                                          Stretch="Uniform" />
+                                </Button>
+
+                                <!-- Enter Fullscreen Mode Button -->
+                                <Button Grid.Column="5"
+                                        Style="{StaticResource DarkStageIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Stage_FullscreenTip}"
+                                        AutomationProperties.Name="{DynamicResource Str_Stage_FullscreenTip}"
+                                        Click="OnFullscreenAndroidDisplayClicked">
+                                    <Path Data="M 1.5 5.5 L 1.5 1.5 L 5.5 1.5 M 10.5 1.5 L 14.5 1.5 L 14.5 5.5 M 14.5 10.5 L 14.5 14.5 L 10.5 14.5 M 5.5 14.5 L 1.5 14.5 L 1.5 10.5"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Width="14"
+                                          Height="14"
+                                          Stretch="Uniform" />
+                                </Button>
+                            </Grid>
+
+                            <!-- Native Win32 WS_CHILD Video Viewport Host -->
+                            <Grid Grid.Row="2" Background="#141414">
+                                <TextBlock x:Name="VideoPlaceholderText"
+                                           Text="{DynamicResource Str_Stage_Placeholder}"
+                                           FontSize="12.5"
+                                           Foreground="#8E8E8E"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="16" />
+
+                                <controls:NativeVideoHost x:Name="EmbeddedVideoHost"
+                                                          HorizontalAlignment="Stretch"
+                                                          VerticalAlignment="Stretch"
+                                                          Visibility="Hidden" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Draggable Windows 11 Pill Handle for Resizing Android View Height -->
+                    <Thumb x:Name="VideoResizeThumb"
+                           Style="{StaticResource PanelResizeThumbStyle}"
+                           ToolTip="{DynamicResource Str_Stage_ResizeTip}"
+                           AutomationProperties.Name="{DynamicResource Str_Stage_ResizeTip}"
+                           DragDelta="OnVideoResizeDragDelta"
+                           DragCompleted="OnVideoResizeDragCompleted"
+                           MouseDoubleClick="OnVideoResizeDoubleClick" />
+                </StackPanel>
+
+                <!-- Section 4a: Compact Banner when Log is Open in Separate Window -->
+                <Border x:Name="DetachedLogNoticeCard"
+                        Background="{DynamicResource FrameBgBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="16,2,16,8"
+                        Padding="14,9"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{DynamicResource Str_Log_DetachedNotice}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,10,0" />
+
+                        <Button Grid.Column="1"
+                                Content="{DynamicResource Str_Common_Show}"
+                                Padding="11,3"
+                                MinHeight="28"
+                                FontSize="12"
+                                Style="{StaticResource DeskButtonStyle}"
+                                Click="OnFocusDetachedLogClicked" />
+
+                        <Button Grid.Column="3"
+                                Content="{DynamicResource Str_Common_Dock}"
+                                Padding="11,3"
+                                MinHeight="28"
+                                FontSize="12"
+                                Style="{StaticResource DeskButtonStyle}"
+                                Click="OnDockLogClicked" />
+                    </Grid>
+                </Border>
+
+                <!-- Section 4b: Resizable Windows 11 Log Pane -->
+                <StackPanel x:Name="LogSectionContainer"
+                            Margin="16,2,16,0">
+                    <Grid x:Name="LogSectionGrid"
+                          Height="220"
+                          MinHeight="120">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Log Header + Toolbar Icons -->
+                        <Grid Grid.Row="0" Margin="2,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       Text="{DynamicResource Str_Log_Header}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+
+                            <!-- Collapsible Log Filter Box -->
+                            <TextBox x:Name="LogSearchBox"
+                                     Grid.Column="2"
+                                     Width="185"
+                                     Margin="0,0,8,0"
+                                     Visibility="Collapsed"
+                                     Style="{StaticResource DeskTextBoxStyle}"
+                                     ToolTip="{DynamicResource Str_Log_FilterTip}"
+                                     AutomationProperties.Name="{DynamicResource Str_Log_FilterTip}"
+                                     TextChanged="OnLogSearchTextChanged" />
+
+                            <!-- Search Icon Button -->
+                            <Button Grid.Column="3"
+                                    Style="{StaticResource FlatIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Log_SearchTip}"
+                                    AutomationProperties.Name="{DynamicResource Str_Log_SearchTip}"
+                                    Click="OnToggleLogSearchClicked">
+                                <Path Data="M 6 1.5 A 4.5 4.5 0 1 0 6 10.5 A 4.5 4.5 0 1 0 6 1.5 Z M 9.5 9.5 L 13.5 13.5"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      Width="14"
+                                      Height="14"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <!-- Copy Log Icon Button -->
+                            <Button Grid.Column="5"
+                                    Style="{StaticResource FlatIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Log_CopyTip}"
+                                    AutomationProperties.Name="{DynamicResource Str_Log_CopyTip}"
+                                    Click="OnCopyLogsClicked">
+                                <Path Data="M 1.5 4 L 10 4 L 10 13 L 1.5 13 Z M 4.5 4 L 4.5 1.5 L 13 1.5 L 13 10.5 L 10 10.5"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeLineJoin="Round"
+                                      Width="14"
+                                      Height="14"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <!-- Detach Log to Separate Window Icon Button -->
+                            <Button Grid.Column="7"
+                                    Style="{StaticResource FlatIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Log_DetachTip}"
+                                    AutomationProperties.Name="{DynamicResource Str_Log_DetachTip}"
+                                    Click="OnDetachLogClicked">
+                                <Path Data="M 8.5 1.5 L 13.5 1.5 L 13.5 6.5 M 13.5 1.5 L 6.5 8.5 M 11.5 9 L 11.5 13 L 2 13 L 2 3.5 L 6 3.5"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="14"
+                                      Height="14"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <!-- Clear Log Icon Button -->
+                            <Button Grid.Column="9"
+                                    Style="{StaticResource FlatIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Log_ClearTip}"
+                                    AutomationProperties.Name="{DynamicResource Str_Log_ClearTip}"
+                                    Click="OnClearLogsClicked">
+                                <Grid Width="14" Height="14">
+                                    <Rectangle Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                               StrokeThickness="1.3"
+                                               RadiusX="2"
+                                               RadiusY="2" />
+                                    <Path Data="M 4.2 4.2 L 9.8 9.8 M 9.8 4.2 L 4.2 9.8"
+                                          Stroke="{DynamicResource DangerBrush}"
+                                          StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round" />
+                                </Grid>
+                            </Button>
+                        </Grid>
+
+                        <!-- Log Output TextBox -->
+                        <Border Grid.Row="1"
+                                Background="{DynamicResource LogBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="10,8">
+                            <TextBox x:Name="ConsoleOutputBox"
+                                     IsReadOnly="True"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     TextWrapping="NoWrap"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     SelectionBrush="{DynamicResource AccentBrush}"
+                                     BorderThickness="0"
+                                     FontFamily="{StaticResource Win11MonoFont}"
+                                     Typography.NumeralAlignment="Tabular"
+                                     AutomationProperties.Name="Output Log Konsol"
+                                     FontSize="12"
+                                     PreviewMouseWheel="OnConsolePreviewMouseWheel" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Draggable Windows 11 Pill Handle for Resizing Log Height -->
+                    <Thumb x:Name="LogResizeThumb"
+                           Style="{StaticResource PanelResizeThumbStyle}"
+                           ToolTip="{DynamicResource Str_Log_ResizeTip}"
+                           AutomationProperties.Name="{DynamicResource Str_Log_ResizeTip}"
+                           DragDelta="OnLogResizeDragDelta"
+                           DragCompleted="OnLogResizeDragCompleted"
+                           MouseDoubleClick="OnLogResizeDoubleClick" />
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Row 2: Pinned Bottom Status Bar -->
+        <Border Grid.Row="2" Padding="16,6,16,12">
+            <StackPanel Orientation="Horizontal">
+                <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusBadgeRing"
+                             Width="16"
+                             Height="16"
+                             Fill="{DynamicResource PanelBgBrush}"
+                             Stroke="{DynamicResource PanelBorderBrush}"
+                             StrokeThickness="1" />
+                    <Path x:Name="StatusBadgeWave"
+                          Data="M 3 6.5 Q 5.5 4.5 8 6.5 T 13 6.5 M 3 9.8 Q 5.5 7.8 8 9.8 T 13 9.8"
+                          Stroke="{DynamicResource TextMutedBrush}"
+                          StrokeThickness="1.4"
+                          StrokeStartLineCap="Round" />
+                </Grid>
+
+                <TextBlock x:Name="FooterStatusText"
+                           Text="{DynamicResource Str_Footer_NotRunning}"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                           FontSize="12.5"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
